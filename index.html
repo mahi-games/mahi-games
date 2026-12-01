@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#21103d"><link rel="manifest" href="manifest.json"><title>MAHI GAMES</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#160c2b,#2b1452 55%,#12091f);color:#fff;font-family:system-ui,Arial,sans-serif}
+header{text-align:center;padding:25px 15px 15px}header h1{margin:0;color:#ffd76a;font-size:clamp(28px,8vw,42px);letter-spacing:2px;text-shadow:0 0 15px #a85bff}header p{color:#c9b8e9;margin:5px}
+.wallet{margin:12px auto;padding:12px;width:max-content;max-width:90%;border:1px solid #bd8aff;border-radius:25px;background:#32175b;color:#ffe18a;font-weight:bold}
+main{max-width:900px;margin:auto;padding:10px 14px 30px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.card,section{background:#261344;border:1px solid #6843a0;border-radius:18px;padding:15px;box-shadow:0 4px 18px #09031388}
+.card{text-align:center;cursor:pointer;transition:.15s}.card:hover{transform:translateY(-2px);border-color:#ffd76a}.emoji{font-size:38px}.card h3{margin:6px 0;color:#ffe18a}.card small{color:#c9b8e9}
+section{margin-top:14px;text-align:center}button{background:linear-gradient(90deg,#8e44e8,#bc69ff);color:white;border:0;border-radius:12px;padding:11px 16px;font-weight:700;margin:5px;cursor:pointer}button.alt{background:#49306d;border:1px solid #8f67c8}button:disabled{opacity:.4;cursor:not-allowed}
+.result{font-size:30px;min-height:48px;margin:12px}.note{color:#c9b8e9;font-size:13px}#memgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:12px auto}.tile{font-size:28px;padding:14px 4px;background:#44256c;border-radius:10px;min-height:62px}.tile.open{background:#7046a6}footer{text-align:center;color:#ad94d0;padding:20px;font-size:12px}
+</style></head>
+<body>
+<header><h1>👑 MAHI GAMES</h1><p>Fun games • Daily play • Virtual points</p><div class="wallet">🪙 Coins: <span id="coins">500</span></div></header>
+<main>
+<div class="grid">
+<div class="card" onclick="show('slots')"><div class="emoji">🎰</div><h3>Lucky Slots</h3><small>Fruit, Neon, Treasure</small></div>
+<div class="card" onclick="show('wheel')"><div class="emoji">🎡</div><h3>Lucky Wheel</h3><small>Spin for virtual coins</small></div>
+<div class="card" onclick="show('memory')"><div class="emoji">🧠</div><h3>Memory Match</h3><small>Find matching pairs</small></div>
+<div class="card" onclick="show('bubble')"><div class="emoji">🫧</div><h3>Bubble Pop</h3><small>Tap bubbles to score</small></div>
+<div class="card" onclick="show('ttt')"><div class="emoji">❌</div><h3>Tic-Tac-Toe</h3><small>Two players on one phone</small></div>
+<div class="card" onclick="show('snake')"><div class="emoji">🐍</div><h3>Snake</h3><small>Use direction buttons</small></div>
+</div>
+<section id="panel"><h2>गेम निवडा!</h2><p>वरील गेम कार्डवर टॅप करा.</p></section>
+<p class="note" style="text-align:center">हे मनोरंजनासाठीचे prototype आहे. Coins आभासी आहेत; cash value नाही.</p>
+</main><footer>MAHI GAMES • Prototype build</footer>
+<script>
+let coins=Number(localStorage.mgcoins||500);const C=()=>document.getElementById('coins').textContent=coins;
+function add(n){coins=Math.max(0,coins+n);localStorage.mgcoins=coins;C()} C();
+function show(id){let p=document.getElementById('panel'); if(id==='slots')p.innerHTML=`<h2>🎰 Lucky Slots</h2><p class=note>प्रत्येक spin: 10 coins</p><div class=result id=sr>🍒 | ⭐ | 💎</div><button onclick=spin()>SPIN</button>`;
+if(id==='wheel')p.innerHTML=`<h2>🎡 Lucky Wheel</h2><div class=result id=wr>🎡</div><button onclick=wheel()>SPIN WHEEL</button>`;
+if(id==='memory')memory();
+if(id==='bubble')p.innerHTML=`<h2>🫧 Bubble Pop</h2><p>बबल्सवर टॅप करा आणि गुण मिळवा!</p><div id=bb></div><button onclick=bubbles()>नवे बबल्स</button>`;
+if(id==='ttt')ttt();
+if(id==='snake')p.innerHTML=`<h2>🐍 Snake</h2><p>Snake गेम पुढील build मध्ये जोडण्यासाठी तयार आहे.</p><p class=note>Prototype preview</p>`;
+}
+const symbols=['🍒','🍋','🍇','⭐','💎','🔔','🍀'];
+function spin(){if(coins<10){alert('Coins कमी आहेत!');return}add(-10);let a=Array.from({length:3},()=>symbols[Math.floor(Math.random()*symbols.length)]);document.getElementById('sr').textContent=a.join(' | ');if(a.every(x=>x===a[0])){add(100);alert('Jackpot! +100 coins')}else if(a[0]===a[1]||a[1]===a[2]){add(25);alert('+25 coins')} }
+function wheel(){let vals=[5,10,20,30,50,100];let v=vals[Math.floor(Math.random()*vals.length)];document.getElementById('wr').textContent='🎉 +'+v+' coins';add(v)}
+function memory(){let icons=['🐱','🐶','🐼','🦊','🐸','🐵','🐰','🦁'];let arr=[...icons,...icons].sort(()=>Math.random()-.5);let opened=[],matched=0;document.getElementById('panel').innerHTML='<h2>🧠 Memory Match</h2><p>समान जोडी शोधा!</p><div id=memgrid></div><button class=alt onclick=memory()>Restart</button>';let g=document.getElementById('memgrid');arr.forEach((v,i)=>{let b=document.createElement('button');b.className='tile';b.textContent='❓';b.onclick=()=>{if(b.classList.contains('open')||opened.length===2)return;b.textContent=v;b.classList.add('open');opened.push({b,v});if(opened.length===2){if(opened[0].v===opened[1].v){matched+=2;opened=[];if(matched===16){add(50);alert('Great! +50 coins')}}else setTimeout(()=>{opened.forEach(x=>{x.b.textContent='❓';x.b.classList.remove('open')});opened=[]},700)}};g.appendChild(b)})}
+function bubbles(){let d=document.getElementById('bb');d.innerHTML='';for(let i=0;i<12;i++){let b=document.createElement('button');b.textContent=['🫧','🔵','🟣'][i%3];b.style.fontSize='24px';b.onclick=()=>{b.disabled=true;b.textContent='✨';add(1)};d.appendChild(b)}}
+function ttt(){let board=Array(9).fill(''),turn='X';let p=document.getElementById('panel');p.innerHTML='<h2>❌ Tic-Tac-Toe</h2><p id=turn>Player X turn</p><div id=tb style="display:grid;grid-template-columns:repeat(3,1fr);max-width:280px;margin:auto"></div><button class=alt onclick=ttt()>Restart</button>';let grid=document.getElementById('tb');board.forEach((_,i)=>{let b=document.createElement('button');b.style.height='75px';b.style.fontSize='28px';b.onclick=()=>{if(board[i])return;board[i]=turn;b.textContent=turn;let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];if(wins.some(w=>w.every(x=>board[x]===turn))){document.getElementById('turn').textContent=turn+' wins!';grid.querySelectorAll('button').forEach(x=>x.disabled=true);add(10);return}if(board.every(Boolean)){document.getElementById('turn').textContent='Draw';return}turn=turn==='X'?'O':'X';document.getElementById('turn').textContent='Player '+turn+' turn'};grid.appendChild(b)})}
+</script></body></html>
